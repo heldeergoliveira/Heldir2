@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heldir - Pedidos</title>
+    <style>
+        :root {
+            --primary: #0d2e58;
+            --bg-body: #f4f7f6;
+            --white: #ffffff;
+            --accent: #25D366;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg-body); margin: 0; padding: 0; color: #333; }
+        
+        /* TOPO COM NOME RESSALTADO */
+        .header { 
+            background: var(--primary); 
+            padding: 40px 20px; 
+            text-align: center; 
+            color: white;
+            border-bottom: 5px solid #1a4a7f;
+        }
+        .header h1 { 
+            margin: 0; 
+            font-size: 3.5em; 
+            letter-spacing: 8px; 
+            text-transform: uppercase; 
+            font-weight: 900;
+            text-shadow: 2px 2px 0px #1a4a7f;
+        }
+        .header p { font-size: 0.9em; letter-spacing: 2px; opacity: 0.9; margin-top: 10px; text-transform: uppercase; }
+
+        .container { max-width: 650px; margin: -25px auto 40px; padding: 0 15px; }
+        .card { background: var(--white); border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 25px; margin-bottom: 20px; border: 1px solid #ddd; }
+        .section-title { font-size: 1.1em; font-weight: bold; color: var(--primary); margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+
+        label { display: block; font-size: 0.85em; font-weight: 600; margin-bottom: 8px; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 1em; margin-bottom: 15px; }
+        
+        /* Box de Produto */
+        .produto-item-box { background: #fdfbf7; border: 2px dashed #d1d9e6; padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+        
+        /* CAMPOS DE PERSONALIZAÇÃO OCULTOS */
+        .perso-input-hidden { display: none; margin-top: -10px; margin-bottom: 15px; animation: fadeIn 0.3s; }
+        .perso-input-hidden.active { display: block; }
+        
+        .btn-adicionar { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: bold; margin-bottom: 20px; font-size: 1em; }
+        
+        #resumo-carrinho { background: #fff; border: 1px solid var(--primary); padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .item-carrinho { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; font-size: 0.9em; }
+        .btn-remover { color: #ff4d4d; border: none; background: none; cursor: pointer; font-weight: bold; }
+
+        .total-box { background: var(--primary); color: white; padding: 25px; border-radius: 10px; text-align: center; }
+        .total-val { font-size: 2em; font-weight: bold; display: block; margin: 5px 0; }
+
+        .btn-whatsapp { background: var(--accent); color: white; border: none; padding: 20px; border-radius: 10px; width: 100%; font-size: 1.2em; font-weight: bold; cursor: pointer; margin-top: 20px; text-transform: uppercase; }
+        
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>HELDIR</h1>
+    <p>Estilo, Conforto e o Preço Campeão</p>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="section-title">1️⃣ Dados do Cliente</div>
+        <label>Nome Completo *</label>
+        <input type="text" id="nome_cliente" placeholder="Digite seu nome completo">
+    </div>
+
+    <div class="card">
+        <div class="section-title">2️⃣ Produtos</div>
+        <div class="produto-item-box">
+            <label>Modelo da Camisa</label>
+            <select id="modelo">
+                <option value="70">Padrão - R$ 70,00</option>
+                <option value="85">Polo - R$ 85,00</option>
+                <option value="85">Retrô - R$ 85,00</option>
+            </select>
+            <label>Camisa Desejada (Time/Seleção/Cor)</label>
+            <input type="text" id="camisa_nome" placeholder="Ex: Brasil Azul 2024">
+            
+            <div class="row">
+                <div>
+                    <label>Tamanho</label>
+                    <select id="tamanho"><option>P</option><option>M</option><option>G</option><option>GG</option></select>
+                </div>
+                <div>
+                    <label>Quantidade</label>
+                    <input type="number" id="qtd" value="1" min="1">
+                </div>
+            </div>
+
+            <label>Personalização (+ R$ 35 cada item)</label>
+            <div style="margin-bottom: 15px; display: flex; gap: 20px;">
+                <span><input type="checkbox" id="p_nome_check" style="width: auto;" onchange="togglePerso('nome')"> Nome</span>
+                <span><input type="checkbox" id="p_num_check" style="width: auto;" onchange="togglePerso('num')"> Número</span>
+            </div>
+
+            <div id="campo_nome" class="perso-input-hidden">
+                <input type="text" id="valor_nome" placeholder="Digite o nome para estampar">
+            </div>
+            <div id="campo_num" class="perso-input-hidden">
+                <input type="text" id="valor_num" placeholder="Digite o número (Ex: 10)">
+            </div>
+        </div>
+
+        <button class="btn-adicionar" onclick="adicionarAoPedido()">➕ ADICIONAR AO PEDIDO</button>
+        
+        <div id="resumo-carrinho" style="display:none;">
+            <label>Itens Adicionados:</label>
+            <div id="lista-pedidos"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">3️⃣ Dúvidas (Pré-venda)</div>
+        <select id="tipo_duvida">
+            <option value="">Não tenho dúvidas</option>
+            <option>Medidas</option><option>Entrega</option><option>Personalização</option><option>Outros</option>
+        </select>
+        <textarea id="desc_duvida" placeholder="Descreva sua dúvida..."></textarea>
+    </div>
+
+    <div class="card">
+        <div class="section-title">🚚 Entrega</div>
+        <label>Endereço Completo</label>
+        <input type="text" id="endereco" placeholder="Rua, Nº, Bairro, Cidade - CEP">
+        <div class="row">
+            <div>
+                <label>Forma</label>
+                <select id="frete_tipo"><option>Correios</option><option>Uber Flash</option><option>Alencar Fretes</option><option>Retirada</option></select>
+            </div>
+            <div>
+                <label>Valor Frete (R$)</label>
+                <input type="number" id="v_frete" value="0" step="0.01" oninput="atualizarTotalFinal()">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="section-title">9️⃣ Pós-venda (Opcional)</div>
+        <select id="tipo_posvenda">
+            <option value="">Nenhuma solicitação</option>
+            <option>Trocas</option><option>Novas Compras</option>
+        </select>
+        <textarea id="desc_posvenda" placeholder="Detalhes da solicitação..."></textarea>
+    </div>
+
+    <div class="total-box">
+        <span>VALOR TOTAL DO PEDIDO</span>
+        <span class="total-val" id="total_geral">R$ 0,00</span>
+        <small>Forma de Pagamento: PIX</small>
+    </div>
+
+    <button class="btn-whatsapp" onclick="enviarWhatsApp()">✅ Finalizar no WhatsApp</button>
+</div>
+
+<script>
+    let carrinho = [];
+
+    // Função para mostrar/esconder campos de personalização
+    function togglePerso(tipo) {
+        const check = document.getElementById(`p_${tipo}_check`);
+        const campo = document.getElementById(`campo_${tipo}`);
+        if(check.checked) {
+            campo.classList.add('active');
+        } else {
+            campo.classList.remove('active');
+            document.getElementById(`valor_${tipo}`).value = "";
+        }
+    }
+
+    function adicionarAoPedido() {
+        const camisa = document.getElementById('camisa_nome').value;
+        if(!camisa) return alert("Por favor, digite o nome da camisa.");
+        
+        const modSel = document.getElementById('modelo');
+        const precoMod = parseFloat(modSel.value);
+        const nomeMod = modSel.options[modSel.selectedIndex].text.split(' -')[0];
+        const tam = document.getElementById('tamanho').value;
+        const q = parseInt(document.getElementById('qtd').value);
+        
+        let vP = 0; 
+        let detalhesPerso = [];
+        
+        if(document.getElementById('p_nome_check').checked) {
+            vP += 35;
+            detalhesPerso.push("Nome: " + (document.getElementById('valor_nome').value || "Não informado"));
+        }
+        if(document.getElementById('p_num_check').checked) {
+            vP += 35;
+            detalhesPerso.push("Nº: " + (document.getElementById('valor_num').value || "Não informado"));
+        }
+
+        const sub = (precoMod + vP) * q;
+        carrinho.push({camisa, nomeMod, tam, q, perso: detalhesPerso.join(" | ") || "Não", sub});
+        
+        // Resetar campos de produto
+        document.getElementById('camisa_nome').value = "";
+        document.getElementById('p_nome_check').checked = false;
+        document.getElementById('p_num_check').checked = false;
+        togglePerso('nome'); togglePerso('num');
+        
+        renderCarrinho();
+    }
+
+    function renderCarrinho() {
+        const div = document.getElementById('lista-pedidos');
+        const res = document.getElementById('resumo-carrinho');
+        div.innerHTML = "";
+        res.style.display = carrinho.length > 0 ? "block" : "none";
+        carrinho.forEach((item, i) => {
+            div.innerHTML += `<div class="item-carrinho"><div><strong>${item.q}x ${item.camisa}</strong><br><small>${item.nomeMod} | Tam: ${item.tam}<br>Personalização: ${item.perso}</small></div><div style="text-align:right">R$ ${item.sub.toFixed(2)}<br><button class="btn-remover" onclick="remover(${i})">Remover</button></div></div>`;
+        });
+        atualizarTotalFinal();
+    }
+
+    function remover(i) { carrinho.splice(i, 1); renderCarrinho(); }
+
+    function atualizarTotalFinal() {
+        let tP = carrinho.reduce((acc, item) => acc + item.sub, 0);
+        let f = parseFloat(document.getElementById('v_frete').value) || 0;
+        document.getElementById('total_geral').innerText = `R$ ${(tP + f).toFixed(2)}`;
+    }
+
+    function enviarWhatsApp() {
+        const n = document.getElementById('nome_cliente').value;
+        if(!n || carrinho.length === 0) return alert("Preencha seu nome e adicione produtos.");
+        
+        let msg = `*📦 NOVO PEDIDO - HELDIR*\n\n`;
+        msg += `👤 *Cliente:* ${n}\n\n👕 *ITENS DO PEDIDO:*\n`;
+        carrinho.forEach(i => {
+            msg += `- ${i.q}x ${i.camisa} (${i.nomeMod})\n  Tam: ${i.tam} | ${i.perso}\n`;
+        });
+
+        const d = document.getElementById('tipo_duvida').value;
+        if(d) msg += `\n❓ *Dúvida:* ${d}\n  _${document.getElementById('desc_duvida').value}_\n`;
+
+        msg += `\n📍 *Endereço:* ${document.getElementById('endereco').value}\n🚚 *Entrega:* ${document.getElementById('frete_tipo').value}\n`;
+
+        const p = document.getElementById('tipo_posvenda').value;
+        if(p) msg += `\n🔄 *Pós-venda:* ${p}\n  _${document.getElementById('desc_posvenda').value}_\n`;
+
+        msg += `\n💰 *TOTAL: ${document.getElementById('total_geral').innerText}*`;
+        window.open(`https://wa.me/5511981053823?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+</script>
+</body>
+</html>
